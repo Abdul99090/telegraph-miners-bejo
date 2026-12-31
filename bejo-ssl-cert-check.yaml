@@ -35,3 +35,14 @@ intent_mapping:
       host: { from: host, how: "Hostname only, no https:// prefix and no path." }
     output:
       certificate_valid: { path: "data.authorized" }
+input_schema:
+  type: object
+  description: TLS certificate check request for a host.
+  properties:
+    host: { type: string, description: "Hostname without scheme or path, e.g. github.com." }
+    query: { type: string, description: "The full question, verbatim." }
+output_schema:
+  type: object
+  description: TLS certificate validity verdict for the host.
+  properties:
+    certificate_valid: { type: boolean, description: "True only when the certificate chain validates and is not expired." }

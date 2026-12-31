@@ -39,3 +39,16 @@ intent_mapping:
       current: { from: const, value: temperature_2m }
     output:
       temperature_c: { path: "current.temperature_2m", unit: Celsius }
+input_schema:
+  type: object
+  description: Current temperature request for a place.
+  properties:
+    location: { type: string, description: "City or place name, e.g. London." }
+    latitude: { type: number, description: "Latitude in decimal degrees, -90 to 90." }
+    longitude: { type: number, description: "Longitude in decimal degrees, -180 to 180." }
+    query: { type: string, description: "The full question, verbatim." }
+output_schema:
+  type: object
+  description: Current air temperature at the point.
+  properties:
+    temperature_c: { type: number, description: "Current temperature in degrees Celsius." }

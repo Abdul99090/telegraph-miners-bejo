@@ -63,3 +63,17 @@ intent_mapping:
       amount: { from: amount }
     output:
       converted_amount: { path: "rates.{to_currency}" }
+input_schema:
+  type: object
+  description: FX rate or conversion request.
+  properties:
+    from_currency: { type: string, description: "Base currency ISO 4217 code, upper case, e.g. USD." }
+    to_currency: { type: string, description: "Target currency ISO 4217 code, upper case, e.g. EUR." }
+    amount: { type: number, description: "Amount of base currency to convert. Defaults to 1." }
+    query: { type: string, description: "The full question, verbatim." }
+output_schema:
+  type: object
+  description: ECB reference rate or converted amount, units of target per 1 unit of base.
+  properties:
+    rate: { type: number, description: "Target currency units per 1 USD for FX_NOW intents." }
+    converted_amount: { type: number, description: "Amount converted at the ECB reference rate." }
