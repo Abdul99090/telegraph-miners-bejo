@@ -1,0 +1,41 @@
+version: "1"
+kind: miner
+slug: bejo-weather-openmeteo
+protocol: generic
+name: Bejo Weather Open-Meteo
+description: Current air temperature in degrees Celsius for a latitude/longitude point, via the free Open-Meteo API.
+base_url: https://api.open-meteo.com
+auth:
+  type: none
+endpoints:
+  - path: /current
+    external_path: /v1/forecast
+    method: GET
+    description: Current temperature at a point. Pass latitude and longitude as decimal coordinates of the named city, and current=temperature_2m. The answer field current.temperature_2m is degrees Celsius.
+    intents: [WEATHER_CHECK_TEMPERATURE]
+    params:
+      query:
+        required:
+          - name: latitude
+            type: number
+            intents: ["*"]
+            description: "Latitude in decimal degrees, -90 to 90, of the named city."
+          - name: longitude
+            type: number
+            intents: ["*"]
+            description: "Longitude in decimal degrees, -180 to 180, of the named city."
+          - name: current
+            type: string
+            intents: ["*"]
+            description: "Always the literal value temperature_2m."
+semantics:
+  supported_intents: [WEATHER_CHECK_TEMPERATURE]
+intent_mapping:
+  WEATHER_CHECK_TEMPERATURE:
+    endpoint: /current
+    input:
+      latitude: { from: location, how: "Decimal latitude coordinate of the named city, e.g. London is 51.5072." }
+      longitude: { from: location, how: "Decimal longitude coordinate of the named city, e.g. London is -0.1275." }
+      current: { from: const, value: temperature_2m }
+    output:
+      temperature_c: { path: "current.temperature_2m", unit: Celsius }

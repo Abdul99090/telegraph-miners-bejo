@@ -1,0 +1,37 @@
+version: "1"
+kind: miner
+slug: bejo-ssl-cert-check
+protocol: generic
+name: Bejo SSL Certificate Check
+description: TLS certificate validity for a host via the free Domainee SSL check API. data.authorized is true only when the certificate chain validates and is not expired.
+base_url: https://api.domainee.dev
+auth:
+  type: none
+limitations:
+  - code: ACCOUNT_QUOTA
+    message: Upstream free tier allows 500 requests per day per IP
+    property: rate
+    value_num: 500
+    window_seconds: 86400
+endpoints:
+  - path: /ssl-check
+    external_path: /v1/tools/ssl-check
+    method: GET
+    description: Check the TLS certificate of a host. Returns data.authorized (boolean certificate validity), data.expired and data.daysUntilExpiry.
+    intents: [SSL_VERIFICATION_CERT]
+    params:
+      query:
+        required:
+          - name: host
+            type: string
+            intents: ["*"]
+            description: "Hostname without scheme or path, e.g. github.com."
+semantics:
+  supported_intents: [SSL_VERIFICATION_CERT]
+intent_mapping:
+  SSL_VERIFICATION_CERT:
+    endpoint: /ssl-check
+    input:
+      host: { from: host, how: "Hostname only, no https:// prefix and no path." }
+    output:
+      certificate_valid: { path: "data.authorized" }

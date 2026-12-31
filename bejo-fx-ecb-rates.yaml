@@ -1,0 +1,65 @@
+version: "1"
+kind: miner
+slug: bejo-fx-ecb-rates
+protocol: generic
+name: Bejo FX ECB Reference Rates
+description: Daily ECB reference exchange rates via the free Frankfurter API. Rates are units of the target currency per 1 unit of the base currency; never invert them.
+base_url: https://api.frankfurter.dev
+auth:
+  type: none
+endpoints:
+  - path: /latest
+    external_path: /v1/latest
+    method: GET
+    description: Latest ECB reference rate. Returns rates as units of each symbol currency per 1 unit of base, already multiplied by amount when amount is given. For FX_NOW intents base is USD and the rate is target currency per 1 USD; do not invert.
+    intents: [FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT]
+    params:
+      query:
+        required:
+          - name: base
+            type: string
+            intents: ["*"]
+            description: "Base currency ISO 4217 code, upper case, e.g. USD."
+          - name: symbols
+            type: string
+            intents: ["*"]
+            description: "Target currency ISO 4217 code, upper case, e.g. EUR."
+        optional:
+          - name: amount
+            type: number
+            intents: [CURRENCY_EXCHANGE_CONVERT]
+            description: "Amount of base currency to convert. Defaults to 1."
+semantics:
+  supported_intents: [FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT]
+intent_mapping:
+  FX_NOW_EUR:
+    endpoint: /latest
+    input:
+      base: { from: const, value: USD }
+      symbols: { from: const, value: EUR }
+    output:
+      rate: { path: "rates.EUR" }
+  FX_NOW_CAD:
+    endpoint: /latest
+    input:
+      base: { from: const, value: USD }
+      symbols: { from: const, value: CAD }
+    output:
+      rate: { path: "rates.CAD" }
+  FX_NOW_SEK:
+    endpoint: /latest
+    input:
+      base: { from: const, value: USD }
+      symbols: { from: const, value: SEK }
+    output:
+      rate: { path: "rates.SEK" }
+  CURRENCY_EXCHANGE_CONVERT:
+    endpoint: /latest
+    vars:
+      to_currency: Target currency ISO 4217 code, upper case.
+    input:
+      base: { from: from_currency, how: "ISO 4217 code, upper case." }
+      symbols: { from: to_currency, how: "ISO 4217 code, upper case." }
+      amount: { from: amount }
+    output:
+      converted_amount: { path: "rates.{to_currency}" }
